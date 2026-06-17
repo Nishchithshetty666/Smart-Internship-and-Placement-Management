@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% block title %}Reports & Analytics{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="sidebar sidebar-admin">
+        <div class="sidebar-profile">
+            <div class="sidebar-avatar sidebar-avatar-admin"><i class="bi bi-shield-fill"></i></div>
+            <div class="sidebar-name">{{ current_user.name }}</div>
+            <div class="sidebar-role">System Admin</div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link"><i class="bi bi-speedometer2"></i>
+                Dashboard</a>
+            <a href="{{ url_for('admin_students') }}" class="sidebar-link"><i class="bi bi-people-fill"></i>
+                Students</a>
+            <a href="{{ url_for('admin_companies') }}" class="sidebar-link"><i class="bi bi-building-fill"></i>
+                Companies</a>
+            <a href="{{ url_for('admin_jobs') }}" class="sidebar-link"><i class="bi bi-briefcase-fill"></i> Jobs</a>
+            <a href="{{ url_for('admin_applications') }}" class="sidebar-link"><i
+                    class="bi bi-file-earmark-check-fill"></i> Applications</a>
+            <a href="{{ url_for('admin_reports') }}" class="sidebar-link active"><i class="bi bi-bar-chart-fill"></i>
+                Reports</a>
+            <a href="{{ url_for('auth_logout') }}" class="sidebar-link sidebar-logout"><i
+                    class="bi bi-box-arrow-right"></i> Logout</a>
+        </nav>
+    </aside>
+    <div class="dashboard-main">
+        <div class="dashboard-header">
+            <div>
+                <h1><i class="bi bi-bar-chart-fill"></i> Reports & Analytics</h1>
+            </div>
+        </div>
+
+        <!-- Key Metrics -->
+        <div class="stats-grid">
+            <div class="stat-card stat-card-purple">
+                <div class="stat-card-icon"><i class="bi bi-send-fill"></i></div>
+                <div class="stat-card-value">{{ report_data.total_apps }}</div>
+                <div class="stat-card-label">Total Applications</div>
+            </div>
+            <div class="stat-card stat-card-green">
+                <div class="stat-card-icon"><i class="bi bi-trophy-fill"></i></div>
+                <div class="stat-card-value">{{ report_data.accepted_apps }}</div>
+                <div class="stat-card-label">Students Placed</div>
+            </div>
+            <div class="stat-card stat-card-blue">
+                <div class="stat-card-icon"><i class="bi bi-graph-up-arrow"></i></div>
+                <div class="stat-card-value">{{ report_data.placement_rate }}%</div>
+                <div class="stat-card-label">Placement Rate</div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="charts-row">
+            <div class="chart-card chart-card-wide">
+                <div class="chart-card-header">
+                    <h3><i class="bi bi-building-fill"></i> Top Companies by Applications</h3>
+                </div>
+                <canvas id="companiesChart" height="200"></canvas>
+            </div>
+        </div>
+
+        <div class="charts-row">
+            <div class="chart-card chart-card-wide">
+                <div class="chart-card-header">
+                    <h3><i class="bi bi-lightning-fill"></i> Top Skills In Demand</h3>
+                </div>
+                <canvas id="skillsChart" height="200"></canvas>
+            </div>
+        </div>
+
+        <!-- Top Companies Table -->
+        <div class="dashboard-section">
+            <div class="section-title-row">
+                <h2><i class="bi bi-building-fill"></i> Top Companies</h2>
+            </div>
+            <div class="applications-table-wrapper">
+                <table class="applications-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Company</th>
+                            <th>Applications</th>
+                            <th>Rank</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for comp in report_data.top_companies %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ comp.name }}</td>
+                            <td>{{ comp.count }}</td>
+                            <td>
+                                {% if loop.index == 1 %}<span class="rank-badge rank-1">🥇 Top</span>
+                                {% elif loop.index == 2 %}<span class="rank-badge rank-2">🥈</span>
+                                {% elif loop.index == 3 %}<span class="rank-badge rank-3">🥉</span>
+                                {% else %}<span class="rank-badge">#{{ loop.index }}</span>{% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="empty-table-row">No data yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const reportData = {{ report_json | safe }};
+
+    // Companies chart
+    if (reportData.top_companies.length) {
+        new Chart(document.getElementById('companiesChart'), {
+            type: 'bar',
+            data: {
+                labels: reportData.top_companies.map(c => c.name),
+                datasets: [{
+                    label: 'Applications',
+                    data: reportData.top_companies.map(c => c.count),
+                    backgroundColor: reportData.top_companies.map((_, i) => `hsl(${260 + i * 15}, 70%, 60%)`),
+                    borderRadius: 8,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
+                    x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+                }
+            }
+        });
+    }
+
+    if (reportData.top_skills.length) {
+        new Chart(document.getElementById('skillsChart'), {
+            type: 'bar',
+            data: {
+                labels: reportData.top_skills.map(s => s.skill),
+                datasets: [{
+                    label: 'Jobs requiring this skill',
+                    data: reportData.top_skills.map(s => s.count),
+                    backgroundColor: reportData.top_skills.map((_, i) => `hsl(${180 + i * 15}, 70%, 55%)`),
+                    borderRadius: 8,
+                }]
+            },
+            options: {
+                responsive: true,
+                indexAxis: 'y',
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
+                    y: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

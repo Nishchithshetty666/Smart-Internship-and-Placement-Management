@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Manage Students{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="sidebar sidebar-admin">
+        <div class="sidebar-profile">
+            <div class="sidebar-avatar sidebar-avatar-admin"><i class="bi bi-shield-fill"></i></div>
+            <div class="sidebar-name">{{ current_user.name }}</div>
+            <div class="sidebar-role">System Admin</div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link"><i class="bi bi-speedometer2"></i>
+                Dashboard</a>
+            <a href="{{ url_for('admin_students') }}" class="sidebar-link active"><i class="bi bi-people-fill"></i>
+                Students</a>
+            <a href="{{ url_for('admin_companies') }}" class="sidebar-link"><i class="bi bi-building-fill"></i>
+                Companies</a>
+            <a href="{{ url_for('admin_jobs') }}" class="sidebar-link"><i class="bi bi-briefcase-fill"></i> Jobs</a>
+            <a href="{{ url_for('admin_applications') }}" class="sidebar-link"><i
+                    class="bi bi-file-earmark-check-fill"></i> Applications</a>
+            <a href="{{ url_for('admin_reports') }}" class="sidebar-link"><i class="bi bi-bar-chart-fill"></i>
+                Reports</a>
+            <a href="{{ url_for('auth_logout') }}" class="sidebar-link sidebar-logout"><i
+                    class="bi bi-box-arrow-right"></i> Logout</a>
+        </nav>
+    </aside>
+    <div class="dashboard-main">
+        <div class="dashboard-header">
+            <div>
+                <h1><i class="bi bi-people-fill"></i> Students ({{ students|length }})</h1>
+            </div>
+        </div>
+        <div class="filter-card">
+            <form method="GET" class="filter-form">
+                <div class="filter-input-group">
+                    <i class="bi bi-search"></i>
+                    <input type="text" name="search" class="form-control" value="{{ search }}"
+                        placeholder="Search by name or email...">
+                </div>
+                <button type="submit" class="btn-primary"><i class="bi bi-search"></i> Search</button>
+                {% if search %}<a href="{{ url_for('admin_students') }}" class="btn-outline">Clear</a>{% endif %}
+            </form>
+        </div>
+        <div class="applications-table-wrapper">
+            <table class="applications-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Student</th>
+                        <th>Email</th>
+                        <th>College</th>
+                        <th>CGPA</th>
+                        <th>Resume</th>
+                        <th>Registered</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>
+                            <div class="table-user">
+                                <div class="table-avatar">{{ student.name[0].upper() }}</div>
+                                <div>
+                                    <div>{{ student.name }}</div>
+                                    {% if student.skills %}<div class="text-muted text-sm">{{ (student.skills or
+                                        '')[:50] }}</div>{% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ student.email }}</td>
+                        <td>{{ student.college or '—' }}</td>
+                        <td>{{ student.cgpa or '—' }}</td>
+                        <td>
+                            {% if student.resume_filename %}
+                            <a href="{{ url_for('download_resume', filename=student.resume_filename) }}" target="_blank"
+                                class="btn-table-action"><i class="bi bi-file-earmark-pdf"></i></a>
+                            {% else %}<span class="text-muted">—</span>{% endif %}
+                        </td>
+                        <td>{{ student.created_at.strftime('%b %d, %Y') }}</td>
+                        <td><span
+                                class="status-badge {% if student.is_active %}status-accepted{% else %}status-rejected{% endif %}">{{
+                                'Active' if student.is_active else 'Inactive' }}</span></td>
+                        <td>
+                            <a href="{{ url_for('admin_toggle_student', student_id=student.id) }}"
+                                class="btn-table-action {% if student.is_active %}btn-danger-sm{% endif %}"
+                                onclick="return confirm('Toggle student status?')">
+                                <i
+                                    class="bi bi-{% if student.is_active %}person-x{% else %}person-check{% endif %}"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="empty-table-row">No students found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

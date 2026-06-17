@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% block title %}{% if job %}Edit Job{% else %}Post New Job{% endif %}{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="sidebar">
+        <div class="sidebar-profile">
+            <div class="sidebar-avatar sidebar-avatar-company">{{ current_user.name[0].upper() }}</div>
+            <div class="sidebar-name">{{ current_user.name }}</div>
+            <div class="sidebar-role">Company</div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('company_dashboard') }}" class="sidebar-link"><i class="bi bi-grid-fill"></i>
+                Dashboard</a>
+            <a href="{{ url_for('company_post_job') }}" class="sidebar-link active"><i
+                    class="bi bi-plus-circle-fill"></i> Post Job</a>
+            <a href="{{ url_for('company_profile') }}" class="sidebar-link"><i class="bi bi-building"></i> Company
+                Profile</a>
+            <a href="{{ url_for('auth_logout') }}" class="sidebar-link sidebar-logout"><i
+                    class="bi bi-box-arrow-right"></i> Logout</a>
+        </nav>
+    </aside>
+
+    <div class="dashboard-main">
+        <div class="dashboard-header">
+            <div>
+                <h1>{% if job %}<i class="bi bi-pencil"></i> Edit Job{% else %}<i class="bi bi-plus-circle-fill"></i>
+                    Post New Job{% endif %}</h1>
+                <p>Fill in the details below. Posts will be reviewed by admin before going live.</p>
+            </div>
+        </div>
+
+        <form method="POST"
+            action="{{ url_for('company_edit_job', job_id=job.id) if job else url_for('company_post_job') }}"
+            class="profile-form">
+
+            <!-- Basic Info -->
+            <div class="form-card">
+                <div class="form-card-header">
+                    <div class="form-card-icon"><i class="bi bi-briefcase-fill"></i></div>
+                    <h3>Job Details</h3>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label>Job Title *</label>
+                        <input type="text" name="title" class="form-control" value="{{ job.title if job else '' }}"
+                            placeholder="e.g. Python Developer Intern, Full Stack Developer" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Job Type *</label>
+                        <select name="job_type" class="form-control form-select" required>
+                            {% for jt in [('internship', 'Internship'), ('full-time', 'Full-Time'), ('part-time',
+                            'Part-Time'), ('contract', 'Contract')] %}
+                            <option value="{{ jt[0] }}" {% if job and job.job_type==jt[0] %}selected{% endif %}>{{ jt[1]
+                                }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Location</label>
+                        <input type="text" name="location" class="form-control"
+                            value="{{ job.location if job else '' }}" placeholder="Bangalore, Remote, Pan India...">
+                    </div>
+                    <div class="form-group">
+                        <label>Stipend / Salary</label>
+                        <input type="text" name="stipend_salary" class="form-control"
+                            value="{{ job.stipend_salary if job else '' }}" placeholder="₹10,000/month, ₹5-8 LPA...">
+                    </div>
+                    <div class="form-group">
+                        <label>Duration</label>
+                        <input type="text" name="duration" class="form-control"
+                            value="{{ job.duration if job else '' }}" placeholder="3 months, 6 months, Permanent...">
+                    </div>
+                    <div class="form-group">
+                        <label>Number of Openings</label>
+                        <input type="number" name="openings" class="form-control" min="1"
+                            value="{{ job.openings if job else 1 }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Application Deadline</label>
+                        <input type="date" name="deadline" class="form-control"
+                            value="{{ job.deadline.strftime('%Y-%m-%d') if job and job.deadline else '' }}">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div class="form-card">
+                <div class="form-card-header">
+                    <div class="form-card-icon"><i class="bi bi-file-text-fill"></i></div>
+                    <h3>Description & Requirements</h3>
+                </div>
+                <div class="form-group">
+                    <label>Job Description *</label>
+                    <textarea name="description" class="form-control" rows="6" required
+                        placeholder="Describe the role, responsibilities, team, and what the candidate will work on...">{{ job.description if job else '' }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label>Requirements</label>
+                    <textarea name="requirements" class="form-control" rows="4"
+                        placeholder="List the must-have qualifications, experience, and other requirements...">{{ job.requirements if job else '' }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label>Required Skills (comma separated)</label>
+                    <input type="text" name="skills_required" id="skillsRequired" class="form-control"
+                        value="{{ job.skills_required if job else '' }}"
+                        placeholder="Python, Django, MySQL, REST APIs, Git...">
+                    <div class="skills-tags" id="skillsTags"></div>
+                    <div class="form-hint">These skills are used for auto-matching students to your job.</div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{{ url_for('company_dashboard') }}" class="btn-outline">Cancel</a>
+                <button type="submit" class="btn-save-profile">
+                    <i class="bi bi-send-fill"></i> {% if job %}Update Job{% else %}Submit for Approval{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const skillsInput = document.getElementById('skillsRequired');
+    const skillsTags = document.getElementById('skillsTags');
+
+    function renderTags() {
+        const skills = skillsInput.value.split(',').map(s => s.trim()).filter(Boolean);
+        skillsTags.innerHTML = skills.map(s => `<span class="skill-tag">${s}</span>`).join('');
+    }
+    if (skillsInput) {
+        skillsInput.addEventListener('input', renderTags);
+        renderTags();
+    }
+</script>
+{% endblock %}

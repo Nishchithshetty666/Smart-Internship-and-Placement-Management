@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block title %}Manage Jobs{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="sidebar sidebar-admin">
+        <div class="sidebar-profile">
+            <div class="sidebar-avatar sidebar-avatar-admin"><i class="bi bi-shield-fill"></i></div>
+            <div class="sidebar-name">{{ current_user.name }}</div>
+            <div class="sidebar-role">System Admin</div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link"><i class="bi bi-speedometer2"></i>
+                Dashboard</a>
+            <a href="{{ url_for('admin_students') }}" class="sidebar-link"><i class="bi bi-people-fill"></i>
+                Students</a>
+            <a href="{{ url_for('admin_companies') }}" class="sidebar-link"><i class="bi bi-building-fill"></i>
+                Companies</a>
+            <a href="{{ url_for('admin_jobs') }}" class="sidebar-link active"><i class="bi bi-briefcase-fill"></i>
+                Jobs</a>
+            <a href="{{ url_for('admin_applications') }}" class="sidebar-link"><i
+                    class="bi bi-file-earmark-check-fill"></i> Applications</a>
+            <a href="{{ url_for('admin_reports') }}" class="sidebar-link"><i class="bi bi-bar-chart-fill"></i>
+                Reports</a>
+            <a href="{{ url_for('auth_logout') }}" class="sidebar-link sidebar-logout"><i
+                    class="bi bi-box-arrow-right"></i> Logout</a>
+        </nav>
+    </aside>
+    <div class="dashboard-main">
+        <div class="dashboard-header">
+            <div>
+                <h1><i class="bi bi-briefcase-fill"></i> Jobs ({{ jobs|length }})</h1>
+            </div>
+            <div class="header-tabs">
+                <a href="{{ url_for('admin_jobs') }}" class="tab-btn {% if not pending_only %}active{% endif %}">All
+                    Jobs</a>
+                <a href="{{ url_for('admin_jobs', pending=1) }}"
+                    class="tab-btn {% if pending_only %}active{% endif %}">Pending Only</a>
+            </div>
+        </div>
+        <div class="applications-table-wrapper">
+            <table class="applications-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Job Title</th>
+                        <th>Company</th>
+                        <th>Type</th>
+                        <th>Location</th>
+                        <th>Apps</th>
+                        <th>Posted</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for job in jobs %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>
+                            <div><strong>{{ job.title }}</strong></div>
+                            {% if job.stipend_salary %}<div class="text-muted text-sm">{{ job.stipend_salary }}</div>{%
+                            endif %}
+                        </td>
+                        <td>{{ job.company.name }}</td>
+                        <td><span class="badge-type badge-{{ job.job_type }}">{{ job.job_type.title() }}</span></td>
+                        <td>{{ job.location or '—' }}</td>
+                        <td>{{ job.application_count }}</td>
+                        <td>{{ job.created_at.strftime('%b %d, %Y') }}</td>
+                        <td>
+                            {% if job.is_approved %}
+                            <span class="status-badge status-accepted"><i class="bi bi-circle-fill"></i> Live</span>
+                            {% elif job.is_active %}
+                            <span class="status-badge status-pending"><i class="bi bi-clock"></i> Pending</span>
+                            {% else %}
+                            <span class="status-badge status-rejected">Rejected</span>
+                            {% endif %}
+                        </td>
+                        <td class="action-cell">
+                            {% if not job.is_approved and job.is_active %}
+                            <a href="{{ url_for('admin_approve_job', job_id=job.id) }}" class="btn-approve">
+                                <i class="bi bi-check-lg"></i> Approve
+                            </a>
+                            <a href="{{ url_for('admin_reject_job', job_id=job.id) }}" class="btn-reject"
+                                onclick="return confirm('Reject this job?')">
+                                <i class="bi bi-x-lg"></i>
+                            </a>
+                            {% elif job.is_approved %}
+                            <span class="text-muted text-sm">Live ✅</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="empty-table-row">No jobs found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

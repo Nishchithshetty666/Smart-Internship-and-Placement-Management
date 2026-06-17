@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="sidebar">
+        <div class="sidebar-profile">
+            <div class="sidebar-avatar">{{ current_user.name[0].upper() }}</div>
+            <div class="sidebar-name">{{ current_user.name }}</div>
+            <div class="sidebar-role">Student</div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('student_dashboard') }}" class="sidebar-link"><i class="bi bi-grid-fill"></i>
+                Dashboard</a>
+            <a href="{{ url_for('student_profile') }}" class="sidebar-link active"><i class="bi bi-person-fill"></i> My
+                Profile</a>
+            <a href="{{ url_for('jobs_list') }}" class="sidebar-link"><i class="bi bi-search"></i> Browse Jobs</a>
+            <a href="{{ url_for('auth_logout') }}" class="sidebar-link sidebar-logout"><i
+                    class="bi bi-box-arrow-right"></i> Logout</a>
+        </nav>
+    </aside>
+
+    <div class="dashboard-main">
+        <div class="dashboard-header">
+            <div>
+                <h1><i class="bi bi-person-fill"></i> My Profile</h1>
+                <p>Keep your profile updated to get better job recommendations.</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('student_profile') }}" enctype="multipart/form-data"
+            class="profile-form">
+
+            <!-- Personal Info -->
+            <div class="form-card">
+                <div class="form-card-header">
+                    <div class="form-card-icon"><i class="bi bi-person-circle"></i></div>
+                    <h3>Personal Information</h3>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" name="name" class="form-control" value="{{ current_user.name }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" name="phone" class="form-control" value="{{ current_user.phone or '' }}"
+                            placeholder="+91 98765 43210">
+                    </div>
+                    <div class="form-group">
+                        <label>LinkedIn Profile</label>
+                        <input type="url" name="linkedin" class="form-control" value="{{ current_user.linkedin or '' }}"
+                            placeholder="https://linkedin.com/in/username">
+                    </div>
+                    <div class="form-group">
+                        <label>GitHub Profile</label>
+                        <input type="url" name="github" class="form-control" value="{{ current_user.github or '' }}"
+                            placeholder="https://github.com/username">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Education -->
+            <div class="form-card">
+                <div class="form-card-header">
+                    <div class="form-card-icon"><i class="bi bi-mortarboard"></i></div>
+                    <h3>Education</h3>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label>College / University</label>
+                        <input type="text" name="college" class="form-control" value="{{ current_user.college or '' }}"
+                            placeholder="IIT Delhi, NIT Trichy...">
+                    </div>
+                    <div class="form-group">
+                        <label>Degree</label>
+                        <select name="degree" class="form-control form-select">
+                            <option value="">Select Degree</option>
+                            {% for deg in ['B.Tech', 'B.E.', 'B.Sc', 'BCA', 'BBA', 'B.Com', 'M.Tech', 'M.Sc', 'MBA',
+                            'MCA', 'Ph.D', 'Other'] %}
+                            <option value="{{ deg }}" {% if current_user.degree==deg %}selected{% endif %}>{{ deg }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Graduation Year</label>
+                        <select name="graduation_year" class="form-control form-select">
+                            <option value="">Select Year</option>
+                            {% for year in range(2023, 2029) %}
+                            <option value="{{ year }}" {% if current_user.graduation_year==year %}selected{% endif %}>{{
+                                year }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>CGPA</label>
+                        <input type="number" name="cgpa" class="form-control" step="0.01" min="0" max="10"
+                            value="{{ current_user.cgpa or '' }}" placeholder="8.5">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Skills -->
+            <div class="form-card">
+                <div class="form-card-header">
+                    <div class="form-card-icon"><i class="bi bi-lightning-fill"></i></div>
+                    <h3>Skills & Expertise</h3>
+                </div>
+                <div class="form-group">
+                    <label>Skills (comma separated)</label>
+                    <input type="text" name="skills" class="form-control" id="skillsInput"
+                        value="{{ current_user.skills or '' }}"
+                        placeholder="Python, Django, React, MySQL, Machine Learning...">
+                    <div class="skills-tags" id="skillsTags"></div>
+                    <div class="form-hint">Add all your technical and soft skills for better job matching</div>
+                </div>
+                <div class="form-group">
+                    <label>Profile Summary</label>
+                    <textarea name="profile_summary" class="form-control" rows="4"
+                        placeholder="Brief summary of your background, skills, and career goals...">{{ current_user.profile_summary or '' }}</textarea>
+                </div>
+            </div>
+
+            <!-- Resume Upload -->
+            <div class="form-card">
+                <div class="form-card-header">
+                    <div class="form-card-icon"><i class="bi bi-file-earmark-pdf-fill"></i></div>
+                    <h3>Resume Upload</h3>
+                </div>
+                <div class="resume-upload-area" id="resumeUploadArea">
+                    <input type="file" name="resume" id="resumeFile" accept=".pdf,.doc,.docx" class="file-input-hidden">
+                    <div class="upload-content" onclick="document.getElementById('resumeFile').click()">
+                        <i class="bi bi-cloud-upload-fill"></i>
+                        <h4>Drag & Drop or <span>Browse</span></h4>
+                        <p>Supports PDF, DOC, DOCX (Max 16MB)</p>
+                    </div>
+                    {% if current_user.resume_filename %}
+                    <div class="current-resume">
+                        <i class="bi bi-file-earmark-pdf-fill text-danger"></i>
+                        <span>Current: {{ current_user.resume_filename }}</span>
+                        <a href="{{ url_for('download_resume', filename=current_user.resume_filename) }}"
+                            target="_blank" class="resume-preview-link">
+                            <i class="bi bi-eye"></i> Preview
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-save-profile">
+                    <i class="bi bi-check-circle-fill"></i> Save Profile
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Skills tag preview
+    const skillsInput = document.getElementById('skillsInput');
+    const skillsTags = document.getElementById('skillsTags');
+
+    function renderTags() {
+        const skills = skillsInput.value.split(',').map(s => s.trim()).filter(Boolean);
+        skillsTags.innerHTML = skills.map(s =>
+            `<span class="skill-tag">${s}</span>`
+        ).join('');
+    }
+    skillsInput.addEventListener('input', renderTags);
+    renderTags();
+
+    // Resume drag & drop
+    const area = document.getElementById('resumeUploadArea');
+    const fileInput = document.getElementById('resumeFile');
+
+    area.addEventListener('dragover', e => { e.preventDefault(); area.classList.add('drag-over'); });
+    area.addEventListener('dragleave', () => area.classList.remove('drag-over'));
+    area.addEventListener('drop', e => {
+        e.preventDefault();
+        area.classList.remove('drag-over');
+        const files = e.dataTransfer.files;
+        if (files[0]) {
+            fileInput.files = files;
+            document.querySelector('.upload-content p').textContent = `Selected: ${files[0].name}`;
+        }
+    });
+    fileInput.addEventListener('change', () => {
+        if (fileInput.files[0]) {
+            document.querySelector('.upload-content p').textContent = `Selected: ${fileInput.files[0].name}`;
+        }
+    });
+</script>
+{% endblock %}

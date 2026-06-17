@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% block title %}Company Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="sidebar">
+        <div class="sidebar-profile">
+            <div class="sidebar-avatar sidebar-avatar-company">{{ current_user.name[0].upper() }}</div>
+            <div class="sidebar-name">{{ current_user.name }}</div>
+            <div class="sidebar-role">Company</div>
+            {% if not current_user.is_approved %}
+            <div class="approval-pending-badge"><i class="bi bi-clock"></i> Pending Approval</div>
+            {% else %}
+            <div class="approval-badge"><i class="bi bi-check-circle-fill"></i> Verified</div>
+            {% endif %}
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('company_dashboard') }}" class="sidebar-link active"><i class="bi bi-grid-fill"></i>
+                Dashboard</a>
+            <a href="{{ url_for('company_post_job') }}" class="sidebar-link"><i class="bi bi-plus-circle-fill"></i> Post
+                Job</a>
+            <a href="{{ url_for('company_profile') }}" class="sidebar-link"><i class="bi bi-building"></i> Company
+                Profile</a>
+            <a href="{{ url_for('auth_logout') }}" class="sidebar-link sidebar-logout"><i
+                    class="bi bi-box-arrow-right"></i> Logout</a>
+        </nav>
+    </aside>
+
+    <div class="dashboard-main">
+        <div class="dashboard-header">
+            <div>
+                <h1>Company Dashboard</h1>
+                <p>Manage your job postings and review applicants.</p>
+            </div>
+            <a href="{{ url_for('company_post_job') }}" class="btn-primary">
+                <i class="bi bi-plus-lg"></i> Post New Job
+            </a>
+        </div>
+
+        {% if not current_user.is_approved %}
+        <div class="profile-alert profile-alert-warning">
+            <div class="profile-alert-content">
+                <i class="bi bi-clock-history"></i>
+                <div>
+                    <strong>Account Pending Approval</strong>
+                    <p>Your company account is being reviewed by our admin team. You can still complete your profile and
+                        post jobs (they'll be reviewed too).</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card stat-card-purple">
+                <div class="stat-card-icon"><i class="bi bi-briefcase-fill"></i></div>
+                <div class="stat-card-value">{{ stats.total_jobs }}</div>
+                <div class="stat-card-label">Total Jobs</div>
+            </div>
+            <div class="stat-card stat-card-green">
+                <div class="stat-card-icon"><i class="bi bi-check-circle-fill"></i></div>
+                <div class="stat-card-value">{{ stats.active_jobs }}</div>
+                <div class="stat-card-label">Active Jobs</div>
+            </div>
+            <div class="stat-card stat-card-orange">
+                <div class="stat-card-icon"><i class="bi bi-hourglass-split"></i></div>
+                <div class="stat-card-value">{{ stats.pending_jobs }}</div>
+                <div class="stat-card-label">Pending Approval</div>
+            </div>
+            <div class="stat-card stat-card-blue">
+                <div class="stat-card-icon"><i class="bi bi-people-fill"></i></div>
+                <div class="stat-card-value">{{ stats.total_applications }}</div>
+                <div class="stat-card-label">Total Applications</div>
+            </div>
+        </div>
+
+        <!-- Recent Applications -->
+        {% if recent_apps %}
+        <div class="dashboard-section">
+            <div class="section-title-row">
+                <h2><i class="bi bi-clock-history"></i> Recent Applications</h2>
+            </div>
+            <div class="recent-apps-list">
+                {% for app in recent_apps %}
+                <div class="recent-app-item">
+                    <div class="rap-avatar">{{ app.student.name[0].upper() }}</div>
+                    <div class="rap-info">
+                        <strong>{{ app.student.name }}</strong>
+                        <span>Applied for <em>{{ app.job.title }}</em> · {{ app.applied_at.strftime('%b %d, %Y')
+                            }}</span>
+                    </div>
+                    <span class="status-badge status-{{ app.status }}">{{ app.status.capitalize() }}</span>
+                    <a href="{{ url_for('company_applicants', job_id=app.job_id) }}" class="btn-table-action">
+                        <i class="bi bi-eye"></i>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Jobs List -->
+        <div class="dashboard-section">
+            <div class="section-title-row">
+                <h2><i class="bi bi-briefcase"></i> My Job Postings</h2>
+                <a href="{{ url_for('company_post_job') }}" class="see-all">+ New Job</a>
+            </div>
+
+            {% if jobs %}
+            <div class="jobs-manage-list">
+                {% for job in jobs %}
+                <div
+                    class="job-manage-card {% if not job.is_approved %}job-pending{% elif not job.is_active %}job-inactive{% endif %}">
+                    <div class="jmc-header">
+                        <div>
+                            <h3>{{ job.title }}</h3>
+                            <div class="jmc-meta">
+                                <span><i class="bi bi-geo-alt"></i> {{ job.location or 'Not specified' }}</span>
+                                <span><i class="bi bi-calendar"></i> Posted {{ job.created_at.strftime('%b %d, %Y')
+                                    }}</span>
+                                {% if job.deadline %}
+                                <span class="{% if job.is_expired %}text-danger{% endif %}">
+                                    <i class="bi bi-calendar-x"></i> Deadline {{ job.deadline.strftime('%b %d, %Y') }}
+                                    {% if job.is_expired %}(Expired){% endif %}
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="jmc-badges">
+                            <span class="badge-type badge-{{ job.job_type }}">{{ job.job_type.title() }}</span>
+                            {% if job.is_approved %}
+                            <span class="badge-status badge-live"><i class="bi bi-circle-fill"></i> Live</span>
+                            {% else %}
+                            <span class="badge-status badge-pending"><i class="bi bi-clock"></i> Pending</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="jmc-footer">
+                        <div class="jmc-stats">
+                            <span><i class="bi bi-people-fill"></i> {{ job.application_count }} Applicants</span>
+                            <span><i class="bi bi-person-plus"></i> {{ job.openings }} Openings</span>
+                        </div>
+                        <div class="jmc-actions">
+                            <a href="{{ url_for('company_applicants', job_id=job.id) }}" class="btn-sm-outline">
+                                <i class="bi bi-people"></i> View Applicants
+                            </a>
+                            <a href="{{ url_for('company_edit_job', job_id=job.id) }}" class="btn-sm-outline">
+                                <i class="bi bi-pencil"></i> Edit
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state-sm">
+                <i class="bi bi-briefcase"></i>
+                <h3>No Jobs Posted Yet</h3>
+                <p>Post your first job opening and start finding talent!</p>
+                <a href="{{ url_for('company_post_job') }}" class="btn-primary">Post a Job</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

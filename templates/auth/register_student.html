@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}Student Registration{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-left">
+        <div class="auth-left-content">
+            <div class="auth-brand">
+                <div class="brand-icon large"><i class="bi bi-mortarboard-fill"></i></div>
+                <h1>Student Portal</h1>
+            </div>
+            <h2>Build Your Future,<br>One Step at a Time</h2>
+            <p>Create your profile, showcase your skills, and get matched with the perfect internship opportunity.</p>
+            <div class="auth-features">
+                <div class="auth-feature"><i class="bi bi-check-circle-fill"></i> Free for all students</div>
+                <div class="auth-feature"><i class="bi bi-check-circle-fill"></i> Upload resume & get discovered</div>
+                <div class="auth-feature"><i class="bi bi-check-circle-fill"></i> Track all applications in one place
+                </div>
+                <div class="auth-feature"><i class="bi bi-check-circle-fill"></i> AI skill-match scoring</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-right">
+        <div class="auth-card">
+            <div class="auth-card-header">
+                <h2>Student Registration</h2>
+                <p>Create your free account today</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('auth_register_student') }}" class="auth-form">
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label><i class="bi bi-person"></i> Full Name *</label>
+                        <input type="text" name="name" class="form-control" placeholder="John Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="bi bi-telephone"></i> Phone</label>
+                        <input type="tel" name="phone" class="form-control" placeholder="+91 98765 43210">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="bi bi-envelope"></i> Email Address *</label>
+                    <input type="email" name="email" class="form-control" placeholder="you@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="bi bi-building"></i> College / University</label>
+                    <input type="text" name="college" class="form-control" placeholder="IIT Delhi, NIT Trichy...">
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label><i class="bi bi-lock"></i> Password *</label>
+                        <div class="input-with-icon">
+                            <input type="password" name="password" id="password" class="form-control"
+                                placeholder="Min 6 chars" required>
+                            <button type="button" class="toggle-password" onclick="togglePassword('password')">
+                                <i class="bi bi-eye" id="password-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="bi bi-lock-fill"></i> Confirm *</label>
+                        <div class="input-with-icon">
+                            <input type="password" name="confirm_password" id="confirm_password" class="form-control"
+                                placeholder="Repeat password" required>
+                            <button type="button" class="toggle-password" onclick="togglePassword('confirm_password')">
+                                <i class="bi bi-eye" id="confirm_password-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-auth-submit">
+                    <i class="bi bi-rocket-takeoff"></i> Create Student Account
+                </button>
+            </form>
+
+            <div class="auth-card-footer">
+                <p>Already have an account? <a href="{{ url_for('auth_login') }}" class="auth-link">Sign In</a></p>
+                <p>Are you a company? <a href="{{ url_for('auth_register_company') }}" class="auth-link">Register
+                        Company</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function togglePassword(id) {
+        const input = document.getElementById(id);
+        const eye = document.getElementById(id + '-eye');
+        input.type = input.type === 'password' ? 'text' : 'password';
+        eye.className = input.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}Company Registration{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-left auth-left-company">
+        <div class="auth-left-content">
+            <div class="auth-brand">
+                <div class="brand-icon large"><i class="bi bi-building-fill"></i></div>
+                <h1>Company Portal</h1>
+            </div>
+            <h2>Find Your Next<br>Star Hire</h2>
+            <p>Post internships, review applications, and discover talented students with our advanced filtering tools.
+            </p>
+            <div class="auth-features">
+                <div class="auth-feature"><i class="bi bi-check-circle-fill"></i> Post unlimited job openings</div>
+                <div class="auth-feature"><i class="bi bi-check-circle-fill"></i> AI-powered resume keyword filtering
+                </div>
+                <div class="auth-feature"><i class="bi bi-check-circle-fill"></i> Manage applications effortlessly</div>
+                <div class="auth-feature"><i class="bi bi-check-circle-fill"></i> Automated email notifications</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-right">
+        <div class="auth-card">
+            <div class="auth-card-header">
+                <h2>Company Registration</h2>
+                <p>Your account will be reviewed by our team</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('auth_register_company') }}" class="auth-form">
+                <div class="form-group">
+                    <label><i class="bi bi-building"></i> Company Name *</label>
+                    <input type="text" name="name" class="form-control" placeholder="Acme Corp Ltd." required>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label><i class="bi bi-envelope"></i> Email *</label>
+                        <input type="email" name="email" class="form-control" placeholder="hr@company.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="bi bi-telephone"></i> Phone</label>
+                        <input type="tel" name="phone" class="form-control" placeholder="+91 98765 43210">
+                    </div>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label><i class="bi bi-globe"></i> Website</label>
+                        <input type="url" name="website" class="form-control" placeholder="https://company.com">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="bi bi-tags"></i> Industry</label>
+                        <select name="industry" class="form-control form-select">
+                            <option value="">Select Industry</option>
+                            <option>Information Technology</option>
+                            <option>Finance & Banking</option>
+                            <option>E-Commerce</option>
+                            <option>Healthcare</option>
+                            <option>Education</option>
+                            <option>Manufacturing</option>
+                            <option>Consulting</option>
+                            <option>Media & Entertainment</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="bi bi-geo-alt"></i> Location</label>
+                    <input type="text" name="location" class="form-control" placeholder="Bangalore, India">
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label><i class="bi bi-lock"></i> Password *</label>
+                        <div class="input-with-icon">
+                            <input type="password" name="password" id="password" class="form-control" required>
+                            <button type="button" class="toggle-password" onclick="togglePassword('password')">
+                                <i class="bi bi-eye" id="password-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="bi bi-lock-fill"></i> Confirm *</label>
+                        <div class="input-with-icon">
+                            <input type="password" name="confirm_password" id="confirm_password" class="form-control"
+                                required>
+                            <button type="button" class="toggle-password" onclick="togglePassword('confirm_password')">
+                                <i class="bi bi-eye" id="confirm_password-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-notice">
+                    <i class="bi bi-info-circle-fill"></i>
+                    Your company account requires admin approval before you can post jobs.
+                </div>
+
+                <button type="submit" class="btn-auth-submit btn-company">
+                    <i class="bi bi-building"></i> Register Company
+                </button>
+            </form>
+
+            <div class="auth-card-footer">
+                <p>Already have an account? <a href="{{ url_for('auth_login') }}" class="auth-link">Sign In</a></p>
+                <p>Are you a student? <a href="{{ url_for('auth_register_student') }}" class="auth-link">Student
+                        Register</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+    function togglePassword(id) {
+        const input = document.getElementById(id);
+        const eye = document.getElementById(id + '-eye');
+        input.type = input.type === 'password' ? 'text' : 'password';
+        eye.className = input.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+    }
+</script>
+{% endblock %}

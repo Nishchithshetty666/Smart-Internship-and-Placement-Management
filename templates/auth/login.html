@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-left">
+        <div class="auth-left-content">
+            <div class="auth-brand">
+                <div class="brand-icon large"><i class="bi bi-briefcase-fill"></i></div>
+                <h1>SmartPlacement</h1>
+            </div>
+            <h2>Your Career Journey<br>Starts Here</h2>
+            <p>Join thousands of students and companies on India's leading placement platform.</p>
+            <div class="auth-features">
+                <div class="auth-feature"><i class="bi bi-check-circle-fill"></i> AI-powered job matching</div>
+                <div class="auth-feature"><i class="bi bi-check-circle-fill"></i> Real-time application tracking</div>
+                <div class="auth-feature"><i class="bi bi-check-circle-fill"></i> Resume keyword filtering</div>
+                <div class="auth-feature"><i class="bi bi-check-circle-fill"></i> Email notifications</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-right">
+        <div class="auth-card">
+            <div class="auth-card-header">
+                <h2>Welcome Back</h2>
+                <p>Sign in to your account</p>
+            </div>
+
+            <!-- Role Selector -->
+            <div class="role-selector" id="roleSelector">
+                <input type="radio" name="roleChoice" id="roleStudent" value="student" checked>
+                <label for="roleStudent" class="role-btn">
+                    <i class="bi bi-mortarboard-fill"></i> Student
+                </label>
+                <input type="radio" name="roleChoice" id="roleCompany" value="company">
+                <label for="roleCompany" class="role-btn">
+                    <i class="bi bi-building-fill"></i> Company
+                </label>
+                <input type="radio" name="roleChoice" id="roleAdmin" value="admin">
+                <label for="roleAdmin" class="role-btn">
+                    <i class="bi bi-shield-fill"></i> Admin
+                </label>
+            </div>
+
+            <form method="POST" action="{{ url_for('auth_login') }}" class="auth-form" id="loginForm">
+                <input type="hidden" name="role" id="roleInput" value="student">
+
+                <div class="form-group">
+                    <label for="email"><i class="bi bi-envelope"></i> Email Address</label>
+                    <input type="email" id="email" name="email" class="form-control" placeholder="you@example.com"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password"><i class="bi bi-lock"></i> Password</label>
+                    <div class="input-with-icon">
+                        <input type="password" id="password" name="password" class="form-control" placeholder="••••••••"
+                            required>
+                        <button type="button" class="toggle-password" onclick="togglePassword('password')">
+                            <i class="bi bi-eye" id="password-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-check-row">
+                    <label class="custom-checkbox">
+                        <input type="checkbox" name="remember">
+                        <span class="checkmark"></span>
+                        Remember me
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-auth-submit">
+                    <i class="bi bi-box-arrow-in-right"></i> Sign In
+                </button>
+            </form>
+
+            <div class="auth-card-footer">
+                <p>Don't have an account?</p>
+                <div class="auth-register-links">
+                    <a href="{{ url_for('auth_register_student') }}" class="auth-link-btn">
+                        <i class="bi bi-mortarboard"></i> Student
+                    </a>
+                    <a href="{{ url_for('auth_register_company') }}" class="auth-link-btn">
+                        <i class="bi bi-building"></i> Company
+                    </a>
+                </div>
+            </div>
+
+            <div class="admin-hint">
+                <i class="bi bi-info-circle"></i>
+                Demo Admin: admin@smartplacement.com / Admin@1234
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Role selector sync
+    document.querySelectorAll('input[name="roleChoice"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+            document.getElementById('roleInput').value = radio.value;
+        });
+    });
+
+    function togglePassword(id) {
+        const input = document.getElementById(id);
+        const eye = document.getElementById(id + '-eye');
+        if (input.type === 'password') {
+            input.type = 'text';
+            eye.className = 'bi bi-eye-slash';
+        } else {
+            input.type = 'password';
+            eye.className = 'bi bi-eye';
+        }
+    }
+</script>
+{% endblock %}

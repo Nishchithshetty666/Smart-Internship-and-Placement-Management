@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% block title %}{{ job.title }} - {{ job.company.name }}{% endblock %}
+{% block content %}
+<div class="job-detail-page">
+    <div class="container">
+        <!-- Header -->
+        <div class="job-detail-header">
+            <a href="{{ url_for('jobs_list') }}" class="back-link">
+                <i class="bi bi-arrow-left"></i> Back to Jobs
+            </a>
+            <div class="job-detail-hero">
+                <div class="jdh-company">
+                    <div class="jdh-logo">{{ job.company.name[0].upper() }}</div>
+                    <div>
+                        <h1>{{ job.title }}</h1>
+                        <p class="jdh-company-name">{{ job.company.name }}</p>
+                        <div class="jdh-meta">
+                            {% if job.location %}<span><i class="bi bi-geo-alt-fill"></i> {{ job.location }}</span>{%
+                            endif %}
+                            <span class="badge-type badge-{{ job.job_type }}">{{ job.job_type.title() }}</span>
+                            {% if job.stipend_salary %}<span><i class="bi bi-currency-rupee"></i> {{ job.stipend_salary
+                                }}</span>{% endif %}
+                            {% if job.duration %}<span><i class="bi bi-timer"></i> {{ job.duration }}</span>{% endif %}
+                            {% if job.openings %}<span><i class="bi bi-person-plus"></i> {{ job.openings }}
+                                opening(s)</span>{% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="jdh-actions">
+                    {% if match_score > 0 %}
+                    <div class="match-score-circle">
+                        <svg viewBox="0 0 80 80" width="80" height="80">
+                            <circle cx="40" cy="40" r="35" fill="none" stroke="#1e1b4b" stroke-width="5" />
+                            <circle cx="40" cy="40" r="35" fill="none" stroke="#8b5cf6" stroke-width="5"
+                                stroke-dasharray="{{ match_score * 219.9 / 100 }} 219.9" stroke-linecap="round"
+                                transform="rotate(-90 40 40)" />
+                        </svg>
+                        <div class="msc-text">
+                            <span>{{ match_score|int }}%</span>
+                            <small>Match</small>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if current_user.is_authenticated and current_user.role == 'student' %}
+                    {% if already_applied %}
+                    <div class="already-applied-badge">
+                        <i class="bi bi-check-circle-fill"></i> Already Applied
+                    </div>
+                    {% elif job.is_expired %}
+                    <div class="expired-badge">
+                        <i class="bi bi-calendar-x"></i> Deadline Passed
+                    </div>
+                    {% else %}
+                    <a href="{{ url_for('student_apply', job_id=job.id) }}" class="btn-apply-now">
+                        <i class="bi bi-send-fill"></i> Apply Now
+                    </a>
+                    {% endif %}
+                    {% elif not current_user.is_authenticated %}
+                    <a href="{{ url_for('auth_login') }}" class="btn-apply-now">
+                        <i class="bi bi-box-arrow-in-right"></i> Login to Apply
+                    </a>
+                    {% endif %}
+
+                    {% if job.deadline %}
+                    <div class="deadline-info {% if job.is_expired %}expired{% endif %}">
+                        <i class="bi bi-calendar-event"></i>
+                        Deadline: {{ job.deadline.strftime('%B %d, %Y') }}
+                        {% if job.is_expired %}<span class="text-danger">(Expired)</span>{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="job-detail-content">
+            <div class="job-detail-main">
+                <!-- Description -->
+                <div class="jd-section">
+                    <h2><i class="bi bi-file-text"></i> Job Description</h2>
+                    <div class="jd-text">{{ job.description }}</div>
+                </div>
+
+                {% if job.requirements %}
+                <div class="jd-section">
+                    <h2><i class="bi bi-list-check"></i> Requirements</h2>
+                    <div class="jd-text">{{ job.requirements }}</div>
+                </div>
+                {% endif %}
+
+                {% if job.skills_required %}
+                <div class="jd-section">
+                    <h2><i class="bi bi-lightning-fill"></i> Required Skills</h2>
+                    <div class="skills-row">
+                        {% set student_skills = (current_user.skills if current_user.is_authenticated and
+                        current_user.role == 'student' else '')|lower %}
+                        {% for skill in job.skills_required.split(',') %}
+                        {% set s = skill.strip() %}
+                        {% if s %}
+                        <span class="skill-badge {% if s.lower() in student_skills %}skill-match{% endif %}">{{ s
+                            }}</span>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                    {% if current_user.is_authenticated and current_user.role == 'student' %}
+                    <p class="text-muted mt-1"><i class="bi bi-info-circle"></i> Green = you have this skill | Grey =
+                        you might want to add it</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="job-detail-sidebar">
+                <!-- Quick Info -->
+                <div class="jd-info-card">
+                    <h3>Job Overview</h3>
+                    <div class="jd-info-list">
+                        <div class="jd-info-item"><i class="bi bi-briefcase"></i>
+                            <div><span>Type</span><strong>{{ job.job_type.title() }}</strong></div>
+                        </div>
+                        {% if job.stipend_salary %}<div class="jd-info-item"><i class="bi bi-currency-rupee"></i>
+                            <div><span>Stipend/Salary</span><strong>{{ job.stipend_salary }}</strong></div>
+                        </div>{% endif %}
+                        {% if job.location %}<div class="jd-info-item"><i class="bi bi-geo-alt"></i>
+                            <div><span>Location</span><strong>{{ job.location }}</strong></div>
+                        </div>{% endif %}
+                        {% if job.duration %}<div class="jd-info-item"><i class="bi bi-hourglass"></i>
+                            <div><span>Duration</span><strong>{{ job.duration }}</strong></div>
+                        </div>{% endif %}
+                        <div class="jd-info-item"><i class="bi bi-person-plus"></i>
+                            <div><span>Openings</span><strong>{{ job.openings }}</strong></div>
+                        </div>
+                        <div class="jd-info-item"><i class="bi bi-people"></i>
+                            <div><span>Applicants</span><strong>{{ job.application_count }}</strong></div>
+                        </div>
+                        <div class="jd-info-item"><i class="bi bi-calendar-plus"></i>
+                            <div><span>Posted</span><strong>{{ job.created_at.strftime('%b %d, %Y') }}</strong></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Company Info -->
+                <div class="jd-info-card">
+                    <h3>About Company</h3>
+                    <div class="company-brief">
+                        <div class="cb-logo">{{ job.company.name[0].upper() }}</div>
+                        <div>
+                            <strong>{{ job.company.name }}</strong>
+                            {% if job.company.industry %}<span>{{ job.company.industry }}</span>{% endif %}
+                            {% if job.company.location %}<span>{{ job.company.location }}</span>{% endif %}
+                            {% if job.company.website %}<a href="{{ job.company.website }}" target="_blank"
+                                class="cb-website"><i class="bi bi-globe"></i> Website</a>{% endif %}
+                        </div>
+                    </div>
+                    {% if job.company.description %}
+                    <p class="text-muted mt-2">{{ job.company.description[:200] }}...</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Similar Jobs -->
+        {% if similar_jobs %}
+        <div class="similar-jobs">
+            <h2>Similar Opportunities</h2>
+            <div class="jobs-grid">
+                {% for sjob in similar_jobs %}
+                <a href="{{ url_for('job_detail', job_id=sjob.id) }}" class="job-card">
+                    <div class="job-card-header">
+                        <div class="company-logo-placeholder">{{ sjob.company.name[0].upper() }}</div>
+                        <div class="job-type-badge badge-{{ sjob.job_type }}">{{ sjob.job_type.title() }}</div>
+                    </div>
+                    <div class="job-card-body">
+                        <h3 class="job-title">{{ sjob.title }}</h3>
+                        <p class="job-company"><i class="bi bi-building"></i> {{ sjob.company.name }}</p>
+                        <p class="job-location"><i class="bi bi-geo-alt"></i> {{ sjob.location or 'Remote' }}</p>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

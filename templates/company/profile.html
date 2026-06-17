@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Company Profile{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="sidebar">
+        <div class="sidebar-profile">
+            <div class="sidebar-avatar sidebar-avatar-company">{{ current_user.name[0].upper() }}</div>
+            <div class="sidebar-name">{{ current_user.name }}</div>
+            <div class="sidebar-role">Company</div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('company_dashboard') }}" class="sidebar-link"><i class="bi bi-grid-fill"></i>
+                Dashboard</a>
+            <a href="{{ url_for('company_post_job') }}" class="sidebar-link"><i class="bi bi-plus-circle-fill"></i> Post
+                Job</a>
+            <a href="{{ url_for('company_profile') }}" class="sidebar-link active"><i class="bi bi-building"></i>
+                Company Profile</a>
+            <a href="{{ url_for('auth_logout') }}" class="sidebar-link sidebar-logout"><i
+                    class="bi bi-box-arrow-right"></i> Logout</a>
+        </nav>
+    </aside>
+
+    <div class="dashboard-main">
+        <div class="dashboard-header">
+            <div>
+                <h1><i class="bi bi-building-fill"></i> Company Profile</h1>
+                <p>Update your company information to attract top talent.</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('company_profile') }}" class="profile-form">
+            <div class="form-card">
+                <div class="form-card-header">
+                    <div class="form-card-icon"><i class="bi bi-building"></i></div>
+                    <h3>Company Information</h3>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label>Company Name *</label>
+                        <input type="text" name="name" class="form-control" value="{{ current_user.name }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="tel" name="phone" class="form-control" value="{{ current_user.phone or '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Website</label>
+                        <input type="url" name="website" class="form-control" value="{{ current_user.website or '' }}"
+                            placeholder="https://company.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Industry</label>
+                        <select name="industry" class="form-control form-select">
+                            {% for ind in ['Information Technology', 'Finance & Banking', 'E-Commerce', 'Healthcare',
+                            'Education', 'Manufacturing', 'Consulting', 'Media & Entertainment', 'Other'] %}
+                            <option value="{{ ind }}" {% if current_user.industry==ind %}selected{% endif %}>{{ ind }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Company Size</label>
+                        <select name="company_size" class="form-control form-select">
+                            {% for size in ['1-10', '11-50', '51-200', '201-500', '500-1000', '1000+'] %}
+                            <option value="{{ size }}" {% if current_user.company_size==size %}selected{% endif %}>{{
+                                size }} employees</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Location</label>
+                        <input type="text" name="location" class="form-control"
+                            value="{{ current_user.location or '' }}" placeholder="Bangalore, India">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Company Description</label>
+                        <textarea name="description" class="form-control" rows="5"
+                            placeholder="Tell candidates about your company culture, mission, and what makes you a great place to work...">{{ current_user.description or '' }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-save-profile btn-company">
+                    <i class="bi bi-check-circle-fill"></i> Save Profile
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

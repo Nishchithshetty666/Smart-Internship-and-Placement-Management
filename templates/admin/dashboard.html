@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="sidebar sidebar-admin">
+        <div class="sidebar-profile">
+            <div class="sidebar-avatar sidebar-avatar-admin"><i class="bi bi-shield-fill"></i></div>
+            <div class="sidebar-name">{{ current_user.name }}</div>
+            <div class="sidebar-role">System Admin</div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link active"><i class="bi bi-speedometer2"></i>
+                Dashboard</a>
+            <a href="{{ url_for('admin_students') }}" class="sidebar-link"><i class="bi bi-people-fill"></i>
+                Students</a>
+            <a href="{{ url_for('admin_companies') }}" class="sidebar-link"><i class="bi bi-building-fill"></i>
+                Companies</a>
+            <a href="{{ url_for('admin_jobs') }}" class="sidebar-link">
+                <i class="bi bi-briefcase-fill"></i> Jobs
+                {% if stats.pending_jobs > 0 %}
+                <span class="badge-count">{{ stats.pending_jobs }}</span>
+                {% endif %}
+            </a>
+            <a href="{{ url_for('admin_applications') }}" class="sidebar-link"><i
+                    class="bi bi-file-earmark-check-fill"></i> Applications</a>
+            <a href="{{ url_for('admin_reports') }}" class="sidebar-link"><i class="bi bi-bar-chart-fill"></i>
+                Reports</a>
+            <a href="{{ url_for('auth_logout') }}" class="sidebar-link sidebar-logout"><i
+                    class="bi bi-box-arrow-right"></i> Logout</a>
+        </nav>
+    </aside>
+
+    <div class="dashboard-main">
+        <div class="dashboard-header">
+            <div>
+                <h1>Admin Dashboard</h1>
+                <p>System overview and management controls.</p>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid stats-grid-6">
+            <div class="stat-card stat-card-purple">
+                <div class="stat-card-icon"><i class="bi bi-mortarboard-fill"></i></div>
+                <div class="stat-card-value">{{ stats.students }}</div>
+                <div class="stat-card-label">Students</div>
+            </div>
+            <div class="stat-card stat-card-blue">
+                <div class="stat-card-icon"><i class="bi bi-building-fill"></i></div>
+                <div class="stat-card-value">{{ stats.companies }}</div>
+                <div class="stat-card-label">Companies</div>
+            </div>
+            <div class="stat-card stat-card-teal">
+                <div class="stat-card-icon"><i class="bi bi-check-circle-fill"></i></div>
+                <div class="stat-card-value">{{ stats.approved_companies }}</div>
+                <div class="stat-card-label">Approved Companies</div>
+            </div>
+            <div class="stat-card stat-card-green">
+                <div class="stat-card-icon"><i class="bi bi-briefcase-fill"></i></div>
+                <div class="stat-card-value">{{ stats.approved_jobs }}</div>
+                <div class="stat-card-label">Active Jobs</div>
+            </div>
+            <div class="stat-card stat-card-orange">
+                <div class="stat-card-icon"><i class="bi bi-hourglass-split"></i></div>
+                <div class="stat-card-value">{{ stats.pending_jobs }}</div>
+                <div class="stat-card-label">Pending Jobs</div>
+            </div>
+            <div class="stat-card stat-card-rose">
+                <div class="stat-card-icon"><i class="bi bi-trophy-fill"></i></div>
+                <div class="stat-card-value">{{ stats.accepted }}</div>
+                <div class="stat-card-label">Placed Students</div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="charts-row">
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3><i class="bi bi-bar-chart-fill"></i> Applications Over Time</h3>
+                </div>
+                <canvas id="appChart" height="200"></canvas>
+            </div>
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3><i class="bi bi-pie-chart-fill"></i> Application Status</h3>
+                </div>
+                <canvas id="statusChart" height="200"></canvas>
+            </div>
+        </div>
+
+        <!-- Pending Actions -->
+        <div class="admin-pending-row">
+            <!-- Pending Companies -->
+            {% if pending_companies %}
+            <div class="pending-card">
+                <div class="pending-card-header">
+                    <h3><i class="bi bi-building-fill"></i> Pending Company Approvals</h3>
+                    <span class="badge-pill">{{ pending_companies|length }}</span>
+                </div>
+                {% for company in pending_companies %}
+                <div class="pending-item">
+                    <div class="pending-item-info">
+                        <div class="p-avatar">{{ company.name[0].upper() }}</div>
+                        <div>
+                            <strong>{{ company.name }}</strong>
+                            <span>{{ company.email }} · {{ company.industry or 'N/A' }}</span>
+                        </div>
+                    </div>
+                    <div class="pending-item-actions">
+                        <a href="{{ url_for('admin_approve_company', company_id=company.id) }}" class="btn-approve">
+                            <i class="bi bi-check-lg"></i> Approve
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+                <a href="{{ url_for('admin_companies') }}" class="see-all-link">View All Companies →</a>
+            </div>
+            {% endif %}
+
+            <!-- Pending Jobs -->
+            {% if pending_jobs %}
+            <div class="pending-card">
+                <div class="pending-card-header">
+                    <h3><i class="bi bi-briefcase-fill"></i> Pending Job Approvals</h3>
+                    <span class="badge-pill">{{ pending_jobs|length }}</span>
+                </div>
+                {% for job in pending_jobs[:5] %}
+                <div class="pending-item">
+                    <div class="pending-item-info">
+                        <div class="p-avatar p-avatar-job"><i class="bi bi-briefcase"></i></div>
+                        <div>
+                            <strong>{{ job.title }}</strong>
+                            <span>{{ job.company.name }} · {{ job.job_type.title() }}</span>
+                        </div>
+                    </div>
+                    <div class="pending-item-actions">
+                        <a href="{{ url_for('admin_approve_job', job_id=job.id) }}" class="btn-approve">
+                            <i class="bi bi-check-lg"></i> Approve
+                        </a>
+                        <a href="{{ url_for('admin_reject_job', job_id=job.id) }}" class="btn-reject">
+                            <i class="bi bi-x-lg"></i>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+                <a href="{{ url_for('admin_jobs', pending=1) }}" class="see-all-link">View All Pending Jobs →</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Recent Students -->
+        <div class="dashboard-section">
+            <div class="section-title-row">
+                <h2><i class="bi bi-people-fill"></i> Recent Registrations</h2>
+                <a href="{{ url_for('admin_students') }}" class="see-all">View All <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="applications-table-wrapper">
+                <table class="applications-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Email</th>
+                            <th>College</th>
+                            <th>Registered</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in recent_students %}
+                        <tr>
+                            <td>
+                                <div class="table-user">
+                                    <div class="table-avatar">{{ student.name[0].upper() }}</div> {{ student.name }}
+                                </div>
+                            </td>
+                            <td>{{ student.email }}</td>
+                            <td>{{ student.college or '—' }}</td>
+                            <td>{{ student.created_at.strftime('%b %d, %Y') }}</td>
+                            <td><span
+                                    class="status-badge {% if student.is_active %}status-accepted{% else %}status-rejected{% endif %}">{{
+                                    'Active' if student.is_active else 'Inactive' }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const appData = {{ app_chart_data | safe }};
+    const statusData = {{ status_chart | safe }};
+
+    // Applications chart
+    new Chart(document.getElementById('appChart'), {
+        type: 'bar',
+        data: {
+            labels: appData.labels.length ? appData.labels : ['No data yet'],
+            datasets: [{
+                label: 'Applications',
+                data: appData.data.length ? appData.data : [0],
+                backgroundColor: 'rgba(139, 92, 246, 0.8)',
+                borderRadius: 8,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
+                x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+            }
+        }
+    });
+
+    // Status Pie Chart
+    const statusColors = { pending: '#f59e0b', reviewed: '#3b82f6', accepted: '#10b981', rejected: '#ef4444' };
+    new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: statusData.labels.length ? statusData.labels : ['No data'],
+            datasets: [{
+                data: statusData.data.length ? statusData.data : [1],
+                backgroundColor: statusData.labels.map(l => statusColors[l] || '#8b5cf6'),
+                borderWidth: 0,
+            }]
+        },
+        options: {
+            responsive: true,
+            cutout: '65%',
+            plugins: {
+                legend: { position: 'bottom', labels: { color: '#94a3b8', padding: 15 } }
+            }
+        }
+    });
+</script>
+{% endblock %}

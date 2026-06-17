@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-profile">
+            <div class="sidebar-avatar">{{ current_user.name[0].upper() }}</div>
+            <div class="sidebar-name">{{ current_user.name }}</div>
+            <div class="sidebar-role">Student</div>
+            {% if current_user.college %}
+            <div class="sidebar-college">{{ current_user.college }}</div>
+            {% endif %}
+            {% if current_user.resume_filename %}
+            <a href="{{ url_for('download_resume', filename=current_user.resume_filename) }}" target="_blank"
+                class="sidebar-resume-link">
+                <i class="bi bi-file-earmark-pdf"></i> View Resume
+            </a>
+            {% endif %}
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('student_dashboard') }}" class="sidebar-link active">
+                <i class="bi bi-grid-fill"></i> Dashboard
+            </a>
+            <a href="{{ url_for('student_profile') }}" class="sidebar-link">
+                <i class="bi bi-person-fill"></i> My Profile
+            </a>
+            <a href="{{ url_for('jobs_list') }}" class="sidebar-link">
+                <i class="bi bi-search"></i> Browse Jobs
+            </a>
+            <a href="{{ url_for('auth_logout') }}" class="sidebar-link sidebar-logout">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dashboard-main">
+        <div class="dashboard-header">
+            <div>
+                <h1>Good {{ 'Morning' if now.hour < 12 else ('Afternoon' if now.hour < 17 else 'Evening' ) }}, {{
+                        current_user.name.split(' ')[0] }}! 👋</h1>
+                <p>Here' s your placement journey at a glance.</p>
+            </div>
+            <a href="{{ url_for('jobs_list') }}" class="btn-primary">
+                <i class="bi bi-search"></i> Find Jobs
+            </a>
+        </div>
+
+        <!-- Profile Completion Alert -->
+        {% set profile_fields = [current_user.phone, current_user.college, current_user.degree, current_user.skills,
+        current_user.resume_filename] %}
+        {% set completed = profile_fields | select | list | length %}
+        {% if completed < 5 %} <div class="profile-alert">
+            <div class="profile-alert-content">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <div>
+                    <strong>Complete your profile to get better matches!</strong>
+                    <p>{{ completed }}/5 key fields completed. A complete profile gets 3x more visibility.</p>
+                </div>
+            </div>
+            <a href="{{ url_for('student_profile') }}" class="btn-sm-primary">Complete Profile</a>
+    </div>
+    {% endif %}
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card stat-card-purple">
+            <div class="stat-card-icon"><i class="bi bi-send-fill"></i></div>
+            <div class="stat-card-value">{{ stats.total }}</div>
+            <div class="stat-card-label">Total Applications</div>
+        </div>
+        <div class="stat-card stat-card-blue">
+            <div class="stat-card-icon"><i class="bi bi-hourglass-split"></i></div>
+            <div class="stat-card-value">{{ stats.pending }}</div>
+            <div class="stat-card-label">Pending</div>
+        </div>
+        <div class="stat-card stat-card-orange">
+            <div class="stat-card-icon"><i class="bi bi-eye-fill"></i></div>
+            <div class="stat-card-value">{{ stats.reviewed }}</div>
+            <div class="stat-card-label">Under Review</div>
+        </div>
+        <div class="stat-card stat-card-green">
+            <div class="stat-card-icon"><i class="bi bi-trophy-fill"></i></div>
+            <div class="stat-card-value">{{ stats.accepted }}</div>
+            <div class="stat-card-label">Accepted</div>
+        </div>
+    </div>
+
+    <!-- Recommended Jobs -->
+    {% if recommended_jobs %}
+    <div class="dashboard-section">
+        <div class="section-title-row">
+            <h2><i class="bi bi-stars"></i> Recommended for You</h2>
+            <a href="{{ url_for('jobs_list') }}" class="see-all">See All <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="recommended-jobs">
+            {% for job, score in recommended_jobs %}
+            <a href="{{ url_for('job_detail', job_id=job.id) }}" class="rec-job-card">
+                <div class="rec-job-logo">{{ job.company.name[0].upper() }}</div>
+                <div class="rec-job-info">
+                    <h4>{{ job.title }}</h4>
+                    <p>{{ job.company.name }} · {{ job.location or 'Remote' }}</p>
+                </div>
+                <div class="rec-job-score">
+                    <div class="match-score-ring" data-score="{{ score }}">
+                        <svg viewBox="0 0 36 36">
+                            <circle cx="18" cy="18" r="16" fill="none" stroke="#e5e7eb" stroke-width="2" />
+                            <circle cx="18" cy="18" r="16" fill="none" stroke="#8b5cf6" stroke-width="2"
+                                stroke-dasharray="{{ score * 100.53 / 100 }} 100.53" stroke-linecap="round"
+                                transform="rotate(-90 18 18)" />
+                        </svg>
+                        <span>{{ score|int }}%</span>
+                    </div>
+                    <div class="score-label">Match</div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- My Applications -->
+    <div class="dashboard-section">
+        <div class="section-title-row">
+            <h2><i class="bi bi-file-earmark-check"></i> My Applications</h2>
+        </div>
+
+        {% if applications %}
+        <div class="applications-table-wrapper">
+            <table class="applications-table">
+                <thead>
+                    <tr>
+                        <th>Job Title</th>
+                        <th>Company</th>
+                        <th>Type</th>
+                        <th>Applied</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                    <tr>
+                        <td class="job-title-cell">{{ app.job.title }}</td>
+                        <td>{{ app.job.company.name }}</td>
+                        <td><span class="badge-type badge-{{ app.job.job_type }}">{{ app.job.job_type }}</span></td>
+                        <td>{{ app.applied_at.strftime('%b %d, %Y') }}</td>
+                        <td>
+                            <span class="status-badge status-{{ app.status }}">
+                                {% if app.status == 'pending' %}<i class="bi bi-hourglass-split"></i>
+                                {% elif app.status == 'reviewed' %}<i class="bi bi-eye"></i>
+                                {% elif app.status == 'accepted' %}<i class="bi bi-check-circle-fill"></i>
+                                {% else %}<i class="bi bi-x-circle-fill"></i>{% endif %}
+                                {{ app.status.capitalize() }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('job_detail', job_id=app.job_id) }}" class="btn-table-action">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state-sm">
+            <i class="bi bi-inbox"></i>
+            <h3>No Applications Yet</h3>
+            <p>Start applying to unlock your career potential!</p>
+            <a href="{{ url_for('jobs_list') }}" class="btn-primary">Browse Jobs</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+</div>
+{% endblock %}

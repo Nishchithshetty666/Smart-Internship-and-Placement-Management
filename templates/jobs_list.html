@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% block title %}Browse Jobs{% endblock %}
+{% block content %}
+<div class="jobs-page">
+    <!-- Search Hero -->
+    <div class="jobs-search-hero">
+        <div class="container">
+            <h1>Find Your <span class="gradient-text">Dream Opportunity</span></h1>
+            <p>Browse {{ jobs.total }} curated openings from top companies</p>
+
+            <form method="GET" action="{{ url_for('jobs_list') }}" class="search-form-big">
+                <div class="sfb-inputs">
+                    <div class="sfb-input-group">
+                        <i class="bi bi-search"></i>
+                        <input type="text" name="search" value="{{ search }}"
+                            placeholder="Search jobs, skills, companies..." class="sfb-input">
+                    </div>
+                    <div class="sfb-input-group">
+                        <i class="bi bi-geo-alt"></i>
+                        <input type="text" name="location" value="{{ location }}" placeholder="Location..."
+                            class="sfb-input">
+                    </div>
+                    <select name="type" class="sfb-select">
+                        <option value="">All Types</option>
+                        <option value="internship" {% if job_type=='internship' %}selected{% endif %}>Internship
+                        </option>
+                        <option value="full-time" {% if job_type=='full-time' %}selected{% endif %}>Full-Time</option>
+                        <option value="part-time" {% if job_type=='part-time' %}selected{% endif %}>Part-Time</option>
+                        <option value="contract" {% if job_type=='contract' %}selected{% endif %}>Contract</option>
+                    </select>
+                    <button type="submit" class="sfb-btn">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Active Filters -->
+        {% if search or job_type or location %}
+        <div class="active-filters">
+            <span>Filters:</span>
+            {% if search %}<span class="filter-chip">Search: "{{ search }}" <a
+                    href="{{ url_for('jobs_list', type=job_type, location=location) }}">×</a></span>{% endif %}
+            {% if job_type %}<span class="filter-chip">Type: {{ job_type.title() }} <a
+                    href="{{ url_for('jobs_list', search=search, location=location) }}">×</a></span>{% endif %}
+            {% if location %}<span class="filter-chip">Location: {{ location }} <a
+                    href="{{ url_for('jobs_list', search=search, type=job_type) }}">×</a></span>{% endif %}
+            <a href="{{ url_for('jobs_list') }}" class="clear-filters">Clear All</a>
+        </div>
+        {% endif %}
+
+        <div class="jobs-count">
+            Showing {{ jobs.items|length }} of {{ jobs.total }} results
+            {% if current_user.is_authenticated and current_user.role == 'student' and current_user.skills %}
+            · <i class="bi bi-stars text-purple"></i> Match scores shown based on your skills
+            {% endif %}
+        </div>
+
+        {% if jobs.items %}
+        <div class="jobs-grid jobs-grid-list">
+            {% for job in jobs.items %}
+            <a href="{{ url_for('job_detail', job_id=job.id) }}" class="job-card job-card-list">
+                <div class="job-card-header">
+                    <div class="company-logo-placeholder">{{ job.company.name[0].upper() }}</div>
+                    <div class="job-type-badge badge-{{ job.job_type }}">{{ job.job_type.replace('-', ' ').title() }}
+                    </div>
+                    {% if match_scores.get(job.id, 0) > 0 %}
+                    <div
+                        class="mini-match-score {% if match_scores[job.id] >= 70 %}high{% elif match_scores[job.id] >= 40 %}medium{% else %}low{% endif %}">
+                        {{ match_scores[job.id]|int }}% Match
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="job-card-body">
+                    <h3 class="job-title">{{ job.title }}</h3>
+                    <p class="job-company"><i class="bi bi-building"></i> {{ job.company.name }}</p>
+                    <div class="job-meta-row">
+                        {% if job.location %}<span><i class="bi bi-geo-alt"></i> {{ job.location }}</span>{% endif %}
+                        {% if job.stipend_salary %}<span><i class="bi bi-currency-rupee"></i> {{ job.stipend_salary
+                            }}</span>{% endif %}
+                        {% if job.duration %}<span><i class="bi bi-hourglass"></i> {{ job.duration }}</span>{% endif %}
+                    </div>
+                    {% if job.skills_required %}
+                    <div class="skills-row">
+                        {% for skill in job.skills_required.split(',')[:4] %}
+                        {% set s = skill.strip() %}
+                        {% if s %}<span class="skill-tag-sm">{{ s }}</span>{% endif %}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="job-card-footer">
+                    {% if job.deadline %}
+                    <span class="job-deadline {% if job.is_expired %}expired{% endif %}">
+                        <i class="bi bi-calendar-event"></i>
+                        {% if job.is_expired %}Expired{% else %}Due {{ job.deadline.strftime('%b %d') }}{% endif %}
+                    </span>
+                    {% endif %}
+                    <span class="job-apps"><i class="bi bi-people"></i> {{ job.application_count }}</span>
+                    <span class="job-arrow"><i class="bi bi-arrow-right"></i></span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if jobs.pages > 1 %}
+        <div class="pagination">
+            {% if jobs.has_prev %}
+            <a href="{{ url_for('jobs_list', page=jobs.prev_num, search=search, type=job_type, location=location) }}"
+                class="page-btn">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+            {% endif %}
+            {% for p in jobs.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if p %}
+            <a href="{{ url_for('jobs_list', page=p, search=search, type=job_type, location=location) }}"
+                class="page-btn {% if p == jobs.page %}active{% endif %}">{{ p }}</a>
+            {% else %}
+            <span class="page-ellipsis">…</span>
+            {% endif %}
+            {% endfor %}
+            {% if jobs.has_next %}
+            <a href="{{ url_for('jobs_list', page=jobs.next_num, search=search, type=job_type, location=location) }}"
+                class="page-btn">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-search"></i>
+            <h3>No Jobs Found</h3>
+            <p>Try adjusting your search filters or check back later.</p>
+            <a href="{{ url_for('jobs_list') }}" class="btn-primary-lg">Clear Filters</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% block title %}Apply - {{ job.title }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="sidebar">
+        <div class="sidebar-profile">
+            <div class="sidebar-avatar">{{ current_user.name[0].upper() }}</div>
+            <div class="sidebar-name">{{ current_user.name }}</div>
+            <div class="sidebar-role">Student</div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('student_dashboard') }}" class="sidebar-link"><i class="bi bi-grid-fill"></i>
+                Dashboard</a>
+            <a href="{{ url_for('student_profile') }}" class="sidebar-link"><i class="bi bi-person-fill"></i> My
+                Profile</a>
+            <a href="{{ url_for('jobs_list') }}" class="sidebar-link active"><i class="bi bi-search"></i> Browse
+                Jobs</a>
+            <a href="{{ url_for('auth_logout') }}" class="sidebar-link sidebar-logout"><i
+                    class="bi bi-box-arrow-right"></i> Logout</a>
+        </nav>
+    </aside>
+
+    <div class="dashboard-main">
+        <div class="apply-page">
+            <!-- Job Summary Card -->
+            <div class="apply-job-card">
+                <div class="apply-job-header">
+                    <div class="apply-company-logo">{{ job.company.name[0].upper() }}</div>
+                    <div>
+                        <h2>{{ job.title }}</h2>
+                        <p>{{ job.company.name }}</p>
+                        <div class="apply-job-meta">
+                            {% if job.location %}<span><i class="bi bi-geo-alt"></i> {{ job.location }}</span>{% endif
+                            %}
+                            {% if job.stipend_salary %}<span><i class="bi bi-currency-rupee"></i> {{ job.stipend_salary
+                                }}</span>{% endif %}
+                            {% if job.duration %}<span><i class="bi bi-calendar"></i> {{ job.duration }}</span>{% endif
+                            %}
+                            <span class="badge-type badge-{{ job.job_type }}">{{ job.job_type.title() }}</span>
+                        </div>
+                    </div>
+
+                    {% if match_score > 0 %}
+                    <div class="apply-match-score">
+                        <div class="big-score-ring">
+                            <svg viewBox="0 0 120 120" width="120" height="120">
+                                <circle cx="60" cy="60" r="52" fill="none" stroke="#1e1b4b" stroke-width="8" />
+                                <circle cx="60" cy="60" r="52" fill="none" stroke="#8b5cf6" stroke-width="8"
+                                    stroke-dasharray="{{ match_score * 326.7 / 100 }} 326.7" stroke-linecap="round"
+                                    transform="rotate(-90 60 60)" />
+                            </svg>
+                            <div class="big-score-text">
+                                <span class="score-val">{{ match_score|int }}%</span>
+                                <span class="score-lbl">Match</span>
+                            </div>
+                        </div>
+                        <p>Skill Match Score</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if job.skills_required %}
+                <div class="required-skills">
+                    <strong>Required Skills:</strong>
+                    <div class="skills-row">
+                        {% set student_skills = (current_user.skills or '').lower() %}
+                        {% for skill in job.skills_required.split(',') %}
+                        {% set s = skill.strip() %}
+                        {% if s %}
+                        <span
+                            class="skill-badge {% if s.lower() in student_skills %}skill-match{% else %}skill-missing{% endif %}">
+                            {% if s.lower() in student_skills %}<i class="bi bi-check-lg"></i>{% else %}<i
+                                class="bi bi-x-lg"></i>{% endif %}
+                            {{ s }}
+                        </span>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Application Form -->
+            <div class="apply-form-card">
+                <h3><i class="bi bi-send"></i> Submit Application</h3>
+                <form method="POST" action="{{ url_for('student_apply', job_id=job.id) }}" class="auth-form">
+                    <div class="applicant-preview">
+                        <div class="ap-item">
+                            <i class="bi bi-person-fill"></i>
+                            <span><strong>{{ current_user.name }}</strong></span>
+                        </div>
+                        <div class="ap-item">
+                            <i class="bi bi-envelope-fill"></i>
+                            <span>{{ current_user.email }}</span>
+                        </div>
+                        {% if current_user.college %}
+                        <div class="ap-item">
+                            <i class="bi bi-building"></i>
+                            <span>{{ current_user.college }}</span>
+                        </div>
+                        {% endif %}
+                        {% if current_user.resume_filename %}
+                        <div class="ap-item">
+                            <i class="bi bi-file-earmark-pdf-fill text-danger"></i>
+                            <span>Resume attached</span>
+                            <i class="bi bi-check-circle-fill text-success"></i>
+                        </div>
+                        {% else %}
+                        <div class="ap-item ap-item-warn">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            <span>No resume uploaded. <a href="{{ url_for('student_profile') }}">Add one now</a></span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="bi bi-pencil"></i> Cover Letter (Optional)</label>
+                        <textarea name="cover_letter" class="form-control" rows="6" placeholder="Dear Hiring Manager,
+
+I am excited to apply for {{ job.title }} at {{ job.company.name }}. With my background in [your skills], I believe I would be a great fit for this role...
+
+Looking forward to hearing from you."></textarea>
+                        <div class="char-counter" id="charCounter">0 / 1000</div>
+                    </div>
+
+                    <div class="form-actions">
+                        <a href="{{ url_for('job_detail', job_id=job.id) }}" class="btn-outline">
+                            <i class="bi bi-arrow-left"></i> Back
+                        </a>
+                        <button type="submit" class="btn-save-profile">
+                            <i class="bi bi-send-fill"></i> Submit Application
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const textarea = document.querySelector('textarea[name="cover_letter"]');
+    const counter = document.getElementById('charCounter');
+    if (textarea && counter) {
+        textarea.addEventListener('input', () => {
+            counter.textContent = `${textarea.value.length} / 1000`;
+        });
+    }
+</script>
+{% endblock %}

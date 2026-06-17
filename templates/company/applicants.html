@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% block title %}Applicants - {{ job.title }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="sidebar">
+        <div class="sidebar-profile">
+            <div class="sidebar-avatar sidebar-avatar-company">{{ current_user.name[0].upper() }}</div>
+            <div class="sidebar-name">{{ current_user.name }}</div>
+            <div class="sidebar-role">Company</div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('company_dashboard') }}" class="sidebar-link active"><i class="bi bi-grid-fill"></i>
+                Dashboard</a>
+            <a href="{{ url_for('company_post_job') }}" class="sidebar-link"><i class="bi bi-plus-circle-fill"></i> Post
+                Job</a>
+            <a href="{{ url_for('company_profile') }}" class="sidebar-link"><i class="bi bi-building"></i> Profile</a>
+            <a href="{{ url_for('auth_logout') }}" class="sidebar-link sidebar-logout"><i
+                    class="bi bi-box-arrow-right"></i> Logout</a>
+        </nav>
+    </aside>
+
+    <div class="dashboard-main">
+        <div class="dashboard-header">
+            <div>
+                <h1><i class="bi bi-people-fill"></i> Applicants</h1>
+                <p>{{ job.title }} · {{ filtered_results|length }} applicant(s)</p>
+            </div>
+            <a href="{{ url_for('company_dashboard') }}" class="btn-outline">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+        </div>
+
+        <!-- Keyword Filter -->
+        <div class="filter-card">
+            <form method="GET" action="" class="filter-form">
+                <div class="filter-input-group">
+                    <i class="bi bi-search"></i>
+                    <input type="text" name="keywords" class="form-control" value="{{ filter_keywords }}"
+                        placeholder="Filter by skills: Python, Django, React...">
+                </div>
+                <button type="submit" class="btn-primary">
+                    <i class="bi bi-funnel-fill"></i> Filter Resumes
+                </button>
+                {% if filter_keywords %}
+                <a href="{{ url_for('company_applicants', job_id=job.id) }}" class="btn-outline">Clear</a>
+                {% endif %}
+            </form>
+            {% if filter_keywords %}
+            <div class="filter-hint">
+                <i class="bi bi-info-circle"></i>
+                Filtering by: {% for k in filter_keywords.split(',') %}<span class="skill-tag">{{ k.strip() }}</span>{%
+                endfor %}
+                Showing applicants ranked by keyword match score.
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Applicants List -->
+        {% if filtered_results %}
+        <div class="applicants-list">
+            {% for result in filtered_results %}
+            {% set app = result.application %}
+            {% set student = app.student %}
+            <div
+                class="applicant-card {% if app.status == 'accepted' %}applicant-accepted{% elif app.status == 'rejected' %}applicant-rejected{% endif %}">
+                <div class="applicant-card-left">
+                    <div class="applicant-avatar">{{ student.name[0].upper() }}</div>
+                    <div class="applicant-info">
+                        <h3>{{ student.name }}</h3>
+                        <p><i class="bi bi-envelope"></i> {{ student.email }}</p>
+                        {% if student.college %}<p><i class="bi bi-building"></i> {{ student.college }}</p>{% endif %}
+                        {% if student.degree %}<p><i class="bi bi-mortarboard"></i> {{ student.degree }}{% if
+                            student.graduation_year %} · {{ student.graduation_year }}{% endif %}</p>{% endif %}
+                        {% if student.cgpa %}<p><i class="bi bi-star-fill"></i> CGPA: {{ student.cgpa }}</p>{% endif %}
+
+                        {% if student.skills %}
+                        <div class="skills-row mt-1">
+                            {% for skill in (student.skills or '').split(',')[:6] %}
+                            {% set s = skill.strip() %}
+                            {% if s %}
+                            <span
+                                class="skill-tag {% if result.matched_keywords and s.lower() in result.matched_keywords %}skill-match{% endif %}">{{
+                                s }}</span>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <p class="applied-date"><i class="bi bi-calendar"></i> Applied {{ app.applied_at.strftime('%b
+                            %d, %Y') }}</p>
+
+                        {% if app.cover_letter %}
+                        <details class="cover-letter-preview">
+                            <summary><i class="bi bi-file-text"></i> View Cover Letter</summary>
+                            <p>{{ app.cover_letter }}</p>
+                        </details>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="applicant-card-right">
+                    {% if filter_keywords and result.score > 0 %}
+                    <div class="match-score-display">
+                        <div
+                            class="match-score-value {% if result.score >= 70 %}high{% elif result.score >= 40 %}medium{% else %}low{% endif %}">
+                            {{ result.score }}%
+                        </div>
+                        <div class="match-score-label">Keyword Match</div>
+                        {% if result.matched_keywords %}
+                        <div class="matched-kw">✅ {{ result.matched_keywords|join(', ') }}</div>
+                        {% endif %}
+                        {% if result.missing_keywords %}
+                        <div class="missing-kw">❌ Missing: {{ result.missing_keywords|join(', ') }}</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    {% if student.resume_filename %}
+                    <a href="{{ url_for('download_resume', filename=student.resume_filename) }}" target="_blank"
+                        class="btn-sm-outline">
+                        <i class="bi bi-file-earmark-pdf"></i> Resume
+                    </a>
+                    {% endif %}
+
+                    <!-- Status Update Form -->
+                    <form method="POST" action="{{ url_for('company_update_application', app_id=app.id) }}"
+                        class="status-form">
+                        <select name="status" class="form-control form-select status-select status-{{ app.status }}">
+                            <option value="pending" {% if app.status=='pending' %}selected{% endif %}>⏳ Pending</option>
+                            <option value="reviewed" {% if app.status=='reviewed' %}selected{% endif %}>👀 Reviewed
+                            </option>
+                            <option value="accepted" {% if app.status=='accepted' %}selected{% endif %}>✅ Accepted
+                            </option>
+                            <option value="rejected" {% if app.status=='rejected' %}selected{% endif %}>❌ Rejected
+                            </option>
+                        </select>
+                        <textarea name="notes" class="form-control mt-1" rows="2"
+                            placeholder="Notes (optional)">{{ app.notes or '' }}</textarea>
+                        <button type="submit" class="btn-sm-primary w-full mt-1">Update Status</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state-sm">
+            <i class="bi bi-inbox"></i>
+            <h3>No Applicants Yet</h3>
+            <p>Share your job posting to attract candidates!</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

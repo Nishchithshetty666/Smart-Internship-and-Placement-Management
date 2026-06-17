@@ -1,0 +1,293 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- ══════════════════════════════════════════
+     HERO SECTION
+══════════════════════════════════════════ -->
+<section class="hero-section">
+    <div class="hero-bg-particles" id="particles"></div>
+    <div class="hero-container">
+        <div class="hero-badge">
+            <i class="bi bi-stars"></i>
+            <span>India's #1 Student Placement Platform</span>
+        </div>
+        <h1 class="hero-title">
+            Launch Your <span class="gradient-text">Dream Career</span><br>
+            With Smart Placement
+        </h1>
+        <p class="hero-subtitle">
+            Connect with top companies, discover internships, and land your dream job.<br>
+            Trusted by <strong>{{ stats.students }}+ students</strong> and <strong>{{ stats.companies }}+
+                companies</strong>.
+        </p>
+        <div class="hero-actions">
+            <a href="{{ url_for('auth_register_student') }}" class="btn-hero-primary">
+                <i class="bi bi-rocket-takeoff"></i>
+                Start as Student
+            </a>
+            <a href="{{ url_for('jobs_list') }}" class="btn-hero-secondary">
+                <i class="bi bi-search"></i>
+                Browse Opportunities
+            </a>
+        </div>
+
+        <!-- Stats Bar -->
+        <div class="hero-stats">
+            <div class="hero-stat">
+                <div class="stat-number" data-count="{{ stats.students }}">0</div>
+                <div class="stat-label">Students</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="hero-stat">
+                <div class="stat-number" data-count="{{ stats.companies }}">0</div>
+                <div class="stat-label">Companies</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="hero-stat">
+                <div class="stat-number" data-count="{{ stats.jobs }}">0</div>
+                <div class="stat-label">Active Jobs</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="hero-stat">
+                <div class="stat-number" data-count="{{ stats.applications }}">0</div>
+                <div class="stat-label">Applications</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero wave -->
+    <div class="hero-wave">
+        <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
+            <path d="M0,50 C360,100 1080,0 1440,50 L1440,100 L0,100 Z" fill="var(--bg-primary)" />
+        </svg>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     HOW IT WORKS
+══════════════════════════════════════════ -->
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-badge">How It Works</div>
+            <h2 class="section-title">Your Path to <span class="gradient-text">Success</span></h2>
+            <p class="section-subtitle">Simple, fast, and effective – land your dream internship in 3 steps</p>
+        </div>
+
+        <div class="steps-grid">
+            <div class="step-card" data-delay="0">
+                <div class="step-number">01</div>
+                <div class="step-icon"><i class="bi bi-person-plus-fill"></i></div>
+                <h3>Create Profile</h3>
+                <p>Sign up as a student, complete your profile, and upload your resume with skills.</p>
+            </div>
+            <div class="step-connector"><i class="bi bi-arrow-right"></i></div>
+            <div class="step-card" data-delay="1">
+                <div class="step-number">02</div>
+                <div class="step-icon"><i class="bi bi-search-heart-fill"></i></div>
+                <h3>Discover Jobs</h3>
+                <p>Browse curated internships and jobs matched to your skills with AI scoring.</p>
+            </div>
+            <div class="step-connector"><i class="bi bi-arrow-right"></i></div>
+            <div class="step-card" data-delay="2">
+                <div class="step-number">03</div>
+                <div class="step-icon"><i class="bi bi-trophy-fill"></i></div>
+                <h3>Get Placed</h3>
+                <p>Apply with one click, track your applications, and receive real-time updates.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     FEATURED JOBS
+══════════════════════════════════════════ -->
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-badge">Opportunities</div>
+            <h2 class="section-title">Latest <span class="gradient-text">Job Openings</span></h2>
+            <p class="section-subtitle">Hand-picked opportunities from top companies just for you</p>
+        </div>
+
+        {% if jobs %}
+        <div class="jobs-grid">
+            {% for job in jobs %}
+            <a href="{{ url_for('job_detail', job_id=job.id) }}" class="job-card">
+                <div class="job-card-header">
+                    <div class="company-logo-placeholder">
+                        {{ job.company.name[0].upper() }}
+                    </div>
+                    <div class="job-type-badge badge-{{ job.job_type }}">
+                        {{ job.job_type.replace('-', ' ').title() }}
+                    </div>
+                </div>
+                <div class="job-card-body">
+                    <h3 class="job-title">{{ job.title }}</h3>
+                    <p class="job-company"><i class="bi bi-building"></i> {{ job.company.name }}</p>
+                    <p class="job-location"><i class="bi bi-geo-alt"></i> {{ job.location or 'Remote / Multiple' }}</p>
+                    {% if job.stipend_salary %}
+                    <p class="job-salary"><i class="bi bi-currency-rupee"></i> {{ job.stipend_salary }}</p>
+                    {% endif %}
+                    <p class="job-desc">{{ (job.description or '')[:100] }}{% if job.description|length > 100 %}...{%
+                        endif %}</p>
+                </div>
+                <div class="job-card-footer">
+                    {% if job.deadline %}
+                    <span class="job-deadline {% if job.is_expired %}expired{% endif %}">
+                        <i class="bi bi-calendar-event"></i>
+                        {% if job.is_expired %}Expired{% else %}Due {{ job.deadline.strftime('%b %d') }}{% endif %}
+                    </span>
+                    {% endif %}
+                    <span class="job-apps"><i class="bi bi-people"></i> {{ job.application_count }}</span>
+                    <span class="job-arrow"><i class="bi bi-arrow-right"></i></span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        <div class="section-cta">
+            <a href="{{ url_for('jobs_list') }}" class="btn-primary-lg">
+                View All Jobs <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-briefcase"></i>
+            <h3>No Jobs Yet</h3>
+            <p>Be the first company to post a job opening!</p>
+            <a href="{{ url_for('auth_register_company') }}" class="btn-primary-lg">Register Company</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     COMPANIES
+══════════════════════════════════════════ -->
+{% if companies %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-badge">Partners</div>
+            <h2 class="section-title">Trusted <span class="gradient-text">Companies</span></h2>
+        </div>
+
+        <div class="companies-strip">
+            <div class="companies-track">
+                {% for company in companies %}
+                <div class="company-pill">
+                    <div class="company-pill-logo">{{ company.name[0].upper() }}</div>
+                    <span>{{ company.name }}</span>
+                </div>
+                {% endfor %}
+                {% for company in companies %}
+                <div class="company-pill">
+                    <div class="company-pill-logo">{{ company.name[0].upper() }}</div>
+                    <span>{{ company.name }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ══════════════════════════════════════════
+     CTA SECTION
+══════════════════════════════════════════ -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-card">
+            <div class="cta-content">
+                <h2>Ready to Transform Your Future?</h2>
+                <p>Join thousands of students who found their dream internship through Smart Placement.</p>
+                <div class="cta-actions">
+                    <a href="{{ url_for('auth_register_student') }}" class="btn-cta-white">
+                        <i class="bi bi-mortarboard-fill"></i> Register as Student
+                    </a>
+                    <a href="{{ url_for('auth_register_company') }}" class="btn-cta-outline">
+                        <i class="bi bi-building-fill"></i> Register as Company
+                    </a>
+                </div>
+            </div>
+            <div class="cta-decoration">
+                <div class="cta-bubble cta-bubble-1"></div>
+                <div class="cta-bubble cta-bubble-2"></div>
+                <div class="cta-bubble cta-bubble-3"></div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Animated statistics counter
+    const counters = document.querySelectorAll('.stat-number');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const target = parseInt(entry.target.dataset.count);
+                animateCount(entry.target, target);
+                observer.unobserve(entry.target);
+            }
+        });
+    });
+    counters.forEach(c => observer.observe(c));
+
+    function animateCount(el, target) {
+        let current = 0;
+        const inc = Math.max(1, Math.floor(target / 60));
+        const timer = setInterval(() => {
+            current = Math.min(current + inc, target);
+            el.textContent = current.toLocaleString();
+            if (current >= target) clearInterval(timer);
+        }, 25);
+    }
+
+    // Particle background
+    const canvas = document.createElement('canvas');
+    const particles = document.getElementById('particles');
+    if (particles) {
+        particles.appendChild(canvas);
+        canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+        const ctx = canvas.getContext('2d');
+        let pts = [];
+
+        function resize() {
+            canvas.width = particles.offsetWidth;
+            canvas.height = particles.offsetHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        for (let i = 0; i < 50; i++) {
+            pts.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 0.4,
+                vy: (Math.random() - 0.5) * 0.4,
+                r: Math.random() * 2 + 1,
+                a: Math.random() * 0.5 + 0.1
+            });
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            pts.forEach(p => {
+                p.x += p.vx; p.y += p.vy;
+                if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(139,92,246,${p.a})`;
+                ctx.fill();
+            });
+            requestAnimationFrame(draw);
+        }
+        draw();
+    }
+</script>
+{% endblock %}

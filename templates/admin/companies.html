@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}Manage Companies{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="sidebar sidebar-admin">
+        <div class="sidebar-profile">
+            <div class="sidebar-avatar sidebar-avatar-admin"><i class="bi bi-shield-fill"></i></div>
+            <div class="sidebar-name">{{ current_user.name }}</div>
+            <div class="sidebar-role">System Admin</div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link"><i class="bi bi-speedometer2"></i>
+                Dashboard</a>
+            <a href="{{ url_for('admin_students') }}" class="sidebar-link"><i class="bi bi-people-fill"></i>
+                Students</a>
+            <a href="{{ url_for('admin_companies') }}" class="sidebar-link active"><i class="bi bi-building-fill"></i>
+                Companies</a>
+            <a href="{{ url_for('admin_jobs') }}" class="sidebar-link"><i class="bi bi-briefcase-fill"></i> Jobs</a>
+            <a href="{{ url_for('admin_applications') }}" class="sidebar-link"><i
+                    class="bi bi-file-earmark-check-fill"></i> Applications</a>
+            <a href="{{ url_for('admin_reports') }}" class="sidebar-link"><i class="bi bi-bar-chart-fill"></i>
+                Reports</a>
+            <a href="{{ url_for('auth_logout') }}" class="sidebar-link sidebar-logout"><i
+                    class="bi bi-box-arrow-right"></i> Logout</a>
+        </nav>
+    </aside>
+    <div class="dashboard-main">
+        <div class="dashboard-header">
+            <div>
+                <h1><i class="bi bi-building-fill"></i> Companies ({{ companies|length }})</h1>
+            </div>
+        </div>
+        <div class="filter-card">
+            <form method="GET" class="filter-form">
+                <div class="filter-input-group">
+                    <i class="bi bi-search"></i>
+                    <input type="text" name="search" class="form-control" value="{{ search }}"
+                        placeholder="Search by name or email...">
+                </div>
+                <button type="submit" class="btn-primary"><i class="bi bi-search"></i> Search</button>
+                {% if search %}<a href="{{ url_for('admin_companies') }}" class="btn-outline">Clear</a>{% endif %}
+            </form>
+        </div>
+        <div class="applications-table-wrapper">
+            <table class="applications-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Company</th>
+                        <th>Email</th>
+                        <th>Industry</th>
+                        <th>Location</th>
+                        <th>Jobs</th>
+                        <th>Registered</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for company in companies %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>
+                            <div class="table-user">
+                                <div class="table-avatar table-avatar-company">{{ company.name[0].upper() }}</div>
+                                {{ company.name }}
+                            </div>
+                        </td>
+                        <td>{{ company.email }}</td>
+                        <td>{{ company.industry or '—' }}</td>
+                        <td>{{ company.location or '—' }}</td>
+                        <td>{{ company.jobs|length }}</td>
+                        <td>{{ company.created_at.strftime('%b %d, %Y') }}</td>
+                        <td>
+                            {% if company.is_approved %}
+                            <span class="status-badge status-accepted"><i class="bi bi-check-circle-fill"></i>
+                                Approved</span>
+                            {% else %}
+                            <span class="status-badge status-pending"><i class="bi bi-clock"></i> Pending</span>
+                            {% endif %}
+                        </td>
+                        <td class="action-cell">
+                            {% if not company.is_approved %}
+                            <a href="{{ url_for('admin_approve_company', company_id=company.id) }}" class="btn-approve">
+                                <i class="bi bi-check-lg"></i> Approve
+                            </a>
+                            {% endif %}
+                            <a href="{{ url_for('admin_toggle_company', company_id=company.id) }}"
+                                class="btn-table-action {% if company.is_active %}btn-danger-sm{% endif %}"
+                                onclick="return confirm('Toggle company status?')">
+                                <i
+                                    class="bi bi-{% if company.is_active %}slash-circle{% else %}check-circle{% endif %}"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="empty-table-row">No companies found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
